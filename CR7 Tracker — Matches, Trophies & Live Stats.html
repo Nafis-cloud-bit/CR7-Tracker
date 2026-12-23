@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CR7 Tracker — Matches, Trophies &amp; Live Stats</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-elev: #11151f;
+      --bg-card: #141925;
+      --bg-hover: #1b2232;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(212, 175, 55, 0.35);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.14);
+      --blue: #60a5fa;
+      --amber: #fbbf24;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 500px at 50% -120px, rgba(212, 175, 55, 0.09), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-light), #b88a1e);
+      color: #090b10;
+      font-weight: 900;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.04em;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .btn-alert-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-alert-header:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .unread-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090b10;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Hero Summary Bar */
+    .hero-card {
+      background: linear-gradient(180deg, rgba(22, 27, 40, 0.96), rgba(15, 19, 29, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-light);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-headline {
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-box {
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.gold { color: var(--gold-light); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090b10;
+      font-weight: 700;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+
+    /* Pills & Controls */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+
+    .pill-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--border-strong);
+      color: var(--gold-light);
+    }
+
+    .input, .select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus { border-color: var(--gold); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { background: var(--bg-hover); border-color: rgba(255,255,255,0.18); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090b10;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover { opacity: 0.92; background: linear-gradient(135deg, var(--gold-light), var(--gold)); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: rgba(9, 11, 16, 0.75);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--gold-light); }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+    tbody tr.total-row {
+      background: rgba(212, 175, 55, 0.08);
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .right { text-align: right; }
+    .center { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-win { background: var(--emerald-dim); color: var(--emerald); }
+    .badge-gold { background: var(--gold-dim); color: var(--gold-light); }
+    .badge-neutral { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+
+    /* Fixture List */
+    .fixture-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    /* Segmented Bar */
+    .seg-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+      margin: 12px 0 16px;
+      gap: 2px;
+    }
+
+    .seg-open { background: linear-gradient(90deg, #d4af37, #f3d778); }
+    .seg-pen { background: #34d399; }
+    .seg-fk { background: #60a5fa; }
+
+    /* Horizontal Competition Bars */
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 540px) {
+      .hbar-row { grid-template-columns: 125px 1fr 40px; font-size: 11.5px; }
+    }
+
+    .hbar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+
+    /* SVG Charts */
+    .chart-box {
+      position: relative;
+      background: rgba(9, 11, 16, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #0b0e16;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #fff;
+      box-shadow: var(--shadow);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Trophies */
+    .trophy-card {
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .trophy-card.highlight {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.1), rgba(9, 11, 16, 0.75));
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .milestone-item {
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+
+    .milestone-item.current {
+      border-color: var(--border-strong);
+      background: var(--gold-dim);
+    }
+
+    /* Toggles & Alerts */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .alert-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(9, 11, 16, 0.7);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: #141925;
+      border: 1px solid var(--border-strong);
+      color: var(--gold-light);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-banner {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 65;
+      width: min(370px, calc(100vw - 36px));
+      background: #141925;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .banner-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090b10;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">7</div>
+        <div>
+          <div class="brand-title">CR7 Tracker</div>
+          <div class="brand-sub">Matches, Trophies &amp; Live Career Stats</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="verified-pill">
+          <span class="dot-live"></span>
+          Online Stats Verified &middot; Dec 24, 2026
+        </span>
+        <button id="header-alerts-btn" type="button" class="btn-alert-header">
+          <span>Alerts</span>
+          <span id="unread-badge" class="unread-badge tabular">1</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Summary Bar -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="hero-badge">&#127942; 2026 Saudi Super Cup Winner</span>
+          <h1 class="hero-headline">Al-Nassr 3&ndash;1 Al-Ahli &mdash; 72&prime; Penalty Winner</h1>
+          <p class="hero-desc">Dec 23, 2026 &middot; Cristiano Ronaldo converted from the spot in Kuwait for career goal #992, lifting his 36th team trophy.</p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:600;">Road to 1,000</div>
+          <div class="tabular" style="font-size:28px;font-weight:900;color:var(--gold-light);line-height:1.15;">992 <span style="font-size:14px;color:var(--text-muted);font-weight:600;">/ 1,000</span></div>
+          <div style="font-size:12px;color:var(--emerald);font-weight:600;">8 goals remaining (99.2%)</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Career Goals</div>
+          <div class="kpi-value gold tabular">992</div>
+          <div class="kpi-sub">8 away from 1,000</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Senior Appearances</div>
+          <div class="kpi-value tabular">1,352</div>
+          <div class="kpi-sub">0.73 goals per game</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Career Assists</div>
+          <div class="kpi-value tabular">293+</div>
+          <div class="kpi-sub">Club &amp; International</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Team Trophies</div>
+          <div class="kpi-value gold tabular">36</div>
+          <div class="kpi-sub">5&times; Ballon d&rsquo;Or &middot; 4&times; Golden Shoe</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Career Hat-Tricks</div>
+          <div class="kpi-value tabular">67</div>
+          <div class="kpi-sub">Latest: Oct 30, 2026 vs Al-Kholood</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Tab Navigation -->
+    <nav class="nav-tabs" aria-label="Main sections">
+      <button type="button" class="tab-btn active" data-tab="matches">Matches</button>
+      <button type="button" class="tab-btn" data-tab="stats">Stats</button>
+      <button type="button" class="tab-btn" data-tab="trophies">Trophies</button>
+      <button type="button" class="tab-btn" data-tab="road">Road to 1,000</button>
+      <button type="button" class="tab-btn" data-tab="alerts">Alerts</button>
+    </nav>
+
+    <!-- TAB 1: MATCHES -->
+    <section id="tab-matches" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Upcoming Fixtures</div>
+              <div class="card-sub">Next Al-Nassr matches in the chase for #1,000</div>
+            </div>
+            <button type="button" id="quick-fixture-alert-btn" class="btn btn-gold" style="padding:7px 12px;font-size:12px;">Alert Next Match</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="fixture-item">
+              <div>
+                <div style="font-weight:700;color:#fff;font-size:14px;">Al-Nassr vs Al Wasl</div>
+                <div style="font-size:12px;color:var(--text-muted);">AFC Champions League Elite</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge badge-gold">Dec 27, 2026</span>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">Target: Goal #993</div>
+              </div>
+            </div>
+            <div class="fixture-item">
+              <div>
+                <div style="font-weight:700;color:#fff;font-size:14px;">Al-Nassr vs Al Hilal</div>
+                <div style="font-size:12px;color:var(--text-muted);">Saudi Pro League</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge badge-neutral">Jan 1, 2027</span>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">Riyadh Derby</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1,000-Goal Countdown</div>
+              <div class="card-sub">Verified official senior tally through Dec 24, 2026</div>
+            </div>
+            <span class="badge badge-gold tabular">99.2% Complete</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="tabular" style="font-size:32px;font-weight:900;color:#fff;">992 <span style="font-size:14px;color:var(--text-muted);font-weight:500;">goals</span></span>
+            <span class="tabular" style="font-size:14px;font-weight:700;color:var(--gold-light);">8 remaining</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:99.2%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>2026/27 Pace: 0.76 G/G</span>
+            <span>Projected: ~11 matches</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2026/27 Verified Match Log</div>
+            <div class="card-sub">Click the star to favorite or add personal match notes (saved locally)</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <div id="match-comp-pills" class="pill-group"></div>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+              <input id="match-fav-only" type="checkbox" style="accent-color:var(--gold);" />
+              Favorites only
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Competition</th>
+                <th>Opponent</th>
+                <th>Result</th>
+                <th>Stats &amp; Milestones</th>
+                <th>Note</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="matches-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STATS -->
+    <section id="tab-stats" class="tab-panel hidden">
+      <!-- a) Career by Club & Country -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Career by Club &amp; Country</div>
+            <div class="card-sub">Verified senior totals as of Dec 24, 2026 &middot; Click any column header to sort</div>
+          </div>
+          <div id="career-filter-pills" class="pill-group"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Team &amp; Era</th>
+                <th class="right sortable" data-sort="apps">Apps <span class="sort-ind"></span></th>
+                <th class="right sortable" data-sort="goals">Goals <span class="sort-ind"></span></th>
+                <th class="right sortable" data-sort="assists">Assists <span class="sort-ind"></span></th>
+                <th class="right sortable" data-sort="gpg">G/G <span class="sort-ind"></span></th>
+                <th class="right sortable" data-sort="trophies">Trophies <span class="sort-ind"></span></th>
+              </tr>
+            </thead>
+            <tbody id="career-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- b) 2026/27 Season Snapshot & c) Al-Nassr Season-by-Season -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2026/27 Season Snapshot (Al-Nassr)</div>
+              <div class="card-sub">Verified performance metrics at age 41</div>
+            </div>
+            <span class="badge badge-gold">Age 41</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;">
+            <div class="kpi-box">
+              <div class="kpi-label">All Competitions</div>
+              <div class="kpi-value gold tabular" style="font-size:21px;">16 G / 21 Apps</div>
+              <div class="kpi-sub">0.76 goals per game</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Calendar Year 2026</div>
+              <div class="kpi-value tabular" style="font-size:21px;">35 G / 51 Apps</div>
+              <div class="kpi-sub">0.69 goals per game</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(9,11,16,0.65);border:1px solid var(--border);border-radius:11px;padding:13px;">
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--gold-light);margin-bottom:10px;">
+              Saudi Pro League (Through Dec 16, 2026)
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12.5px;">
+              <div><div style="color:var(--text-dim);font-size:11px;">Apps / Goals</div><div class="tabular" style="font-weight:700;">15 / 13</div></div>
+              <div><div style="color:var(--text-dim);font-size:11px;">Assists</div><div class="tabular" style="font-weight:700;">2</div></div>
+              <div><div style="color:var(--text-dim);font-size:11px;">Shots (Per Gm)</div><div class="tabular" style="font-weight:700;">62 (4.1)</div></div>
+              <div><div style="color:var(--text-dim);font-size:11px;">Expected Goals</div><div class="tabular" style="font-weight:700;">11.0 xG</div></div>
+              <div><div style="color:var(--text-dim);font-size:11px;">Shot Conversion</div><div class="tabular" style="font-weight:700;color:var(--emerald);">21%</div></div>
+              <div><div style="color:var(--text-dim);font-size:11px;">Avg Rating</div><div class="tabular" style="font-weight:700;color:var(--gold-light);">7.3</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Al-Nassr Season-by-Season</div>
+              <div class="card-sub">169 Apps &middot; 145 Goals &middot; 25 Assists (0.86 G/G)</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th class="right">Apps</th>
+                  <th class="right">Goals</th>
+                  <th class="right">Assists</th>
+                  <th class="right">G/G</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>2022/23</td><td class="right tabular">19</td><td class="right tabular" style="color:var(--gold-light);font-weight:700;">14</td><td class="right tabular">2</td><td class="right tabular">0.74</td></tr>
+                <tr><td>2023/24</td><td class="right tabular">51</td><td class="right tabular" style="color:var(--gold-light);font-weight:700;">50</td><td class="right tabular">13</td><td class="right tabular" style="color:var(--emerald);font-weight:700;">0.98</td></tr>
+                <tr><td>2024/25</td><td class="right tabular">41</td><td class="right tabular" style="color:var(--gold-light);font-weight:700;">35</td><td class="right tabular">4</td><td class="right tabular">0.85</td></tr>
+                <tr><td>2025/26</td><td class="right tabular">37</td><td class="right tabular" style="color:var(--gold-light);font-weight:700;">30</td><td class="right tabular">4</td><td class="right tabular">0.81</td></tr>
+                <tr><td>2026/27 <span class="badge badge-gold" style="margin-left:4px;">Live</span></td><td class="right tabular">21</td><td class="right tabular" style="color:var(--gold-light);font-weight:700;">16</td><td class="right tabular">2</td><td class="right tabular">0.76</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- d) Scoring Breakdown & Top Competitions -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Scoring Breakdown (992 Goals)</div>
+              <div class="card-sub">Distribution by finish type</div>
+            </div>
+          </div>
+          <div class="seg-bar" aria-label="Goal breakdown">
+            <div class="seg-open" style="width:74.6%;" title="Open Play: 740 (74.6%)"></div>
+            <div class="seg-pen" style="width:18.8%;" title="Penalties: 186 (18.8%)"></div>
+            <div class="seg-fk" style="width:6.6%;" title="Free Kicks: 66 (6.6%)"></div>
+          </div>
+          <div class="grid-3">
+            <div class="kpi-box">
+              <div class="kpi-label" style="color:var(--gold-light);">Open Play</div>
+              <div class="kpi-value tabular" style="font-size:22px;">740</div>
+              <div class="kpi-sub">74.6% of total</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" style="color:var(--emerald);">Penalties</div>
+              <div class="kpi-value tabular" style="font-size:22px;">186</div>
+              <div class="kpi-sub">18.8% of total</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" style="color:var(--blue);">Free Kicks</div>
+              <div class="kpi-value tabular" style="font-size:22px;">66</div>
+              <div class="kpi-sub">6.6% of total</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top Competitions</div>
+              <div class="card-sub">All-time goals across major tournaments</div>
+            </div>
+          </div>
+          <div id="top-comps-chart"></div>
+        </div>
+      </div>
+
+      <!-- e) Calendar Year Goal History (2002-2026) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Calendar Year Goal History (2002&ndash;2026)</div>
+            <div class="card-sub">Hover any bar to inspect yearly goals and cumulative career total (Peak: 69 in 2013)</div>
+          </div>
+          <span class="badge badge-gold tabular">25 Years &middot; 992 Goals</span>
+        </div>
+        <div class="chart-box" id="yearly-chart-wrap">
+          <svg id="yearly-svg" viewBox="0 0 960 280" style="width:100%;height:auto;display:block;"></svg>
+          <div id="yearly-tooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TROPHIES -->
+    <section id="tab-trophies" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Career Trophy Cabinet</div>
+            <div class="card-sub">Toggle disputed/unofficial titles to recalculate official team silverware</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+              <input id="toggle-arab-cup" type="checkbox" style="accent-color:var(--gold);" />
+              2023 Arab Club Champions Cup
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+              <input id="toggle-supercup-2002" type="checkbox" style="accent-color:var(--gold);" />
+              2002 Portuguese Super Cup
+            </label>
+            <span class="badge badge-gold tabular" style="font-size:13px;padding:6px 12px;">
+              Team Trophies: <span id="trophy-total-count">36</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="trophy-card highlight">
+            <div class="badge badge-gold" style="align-self:flex-start;">Latest &middot; Dec 23, 2026</div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#fff;">2026 Saudi Super Cup</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Al-Nassr 3&ndash;1 Al-Ahli &middot; 72&prime; Penalty Winner</div>
+            </div>
+          </div>
+          <div class="trophy-card highlight">
+            <div class="badge badge-gold" style="align-self:flex-start;">European Royalty</div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#fff;">5&times; UEFA Champions League</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">2008 (Man Utd) &middot; 2014, 2016, 2017, 2018 (Real Madrid)</div>
+            </div>
+          </div>
+          <div class="trophy-card highlight">
+            <div class="badge badge-gold" style="align-self:flex-start;">Individual Legacy</div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#fff;">5&times; Ballon d&rsquo;Or &middot; 4&times; Golden Shoe</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Euro 2016 &amp; 2&times; UEFA Nations League Champion</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="trophy-groups" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ROAD TO 1,000 -->
+    <section id="tab-road" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1,000-Goal Pace Simulator</div>
+            <div class="card-sub">Projecting the final 8 goals from #992 (Default: 0.76 G/G based on 2026/27 season)</div>
+          </div>
+          <span class="badge badge-gold tabular">8 Goals Left</span>
+        </div>
+
+        <div class="grid-2" style="align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+                <span style="color:var(--text-muted);">Goals per Match Pace</span>
+                <strong id="pace-gpm-val" class="tabular" style="color:var(--gold-light);">0.76</strong>
+              </div>
+              <input id="pace-gpm-slider" type="range" min="0.25" max="1.50" step="0.01" value="0.76" style="width:100%;accent-color:var(--gold);" />
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+                <span style="color:var(--text-muted);">Matches per Month</span>
+                <strong id="pace-mpm-val" class="tabular" style="color:var(--gold-light);">4.5</strong>
+              </div>
+              <input id="pace-mpm-slider" type="range" min="1.5" max="7.5" step="0.5" value="4.5" style="width:100%;accent-color:var(--gold);" />
+            </div>
+
+            <div class="grid-2">
+              <div class="kpi-box">
+                <div class="kpi-label">Projected Matches</div>
+                <div id="pace-matches-out" class="kpi-value tabular">11</div>
+                <div class="kpi-sub">To reach #1,000</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Estimated Date</div>
+                <div id="pace-date-out" class="kpi-value gold" style="font-size:21px;">Mar 2027</div>
+                <div class="kpi-sub">From Dec 24, 2026</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <svg id="pace-svg" viewBox="0 0 560 250" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Historical 100-Goal Milestone Timeline</div>
+            <div class="card-sub">From Goal #1 in October 2002 to Goal #992 in December 2026</div>
+          </div>
+        </div>
+        <div id="milestone-timeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ALERTS & THROWBACKS -->
+    <section id="tab-alerts" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Notification Center</div>
+              <div class="card-sub">Browser alerts with in-app banner &amp; Web Audio chime fallback</div>
+            </div>
+            <span id="perm-status-badge" class="badge badge-neutral">Checking</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+            <label class="toggle-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:600;color:#fff;">Notify me whenever he scores</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Live goal alerts &amp; milestone updates</div>
+              </div>
+              <input id="opt-goal-alerts" type="checkbox" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:600;color:#fff;">Random throwback achievements</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Periodic reminders of iconic career trophies &amp; records</div>
+              </div>
+              <input id="opt-throwback-alerts" type="checkbox" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:600;color:#fff;">Next goal &amp; upcoming match alerts</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Dec 27 vs Al Wasl, Jan 1 vs Al Hilal &amp; #1,000 countdown</div>
+              </div>
+              <input id="opt-fixture-alerts" type="checkbox" />
+            </label>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label for="opt-throwback-interval" style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">
+              Throwback Interval
+            </label>
+            <select id="opt-throwback-interval" class="select" style="width:100%;">
+              <option value="15000">Every 15 seconds (Live Demo)</option>
+              <option value="30000">Every 30 seconds</option>
+              <option value="60000">Every 60 seconds</option>
+              <option value="300000">Every 5 minutes</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
+            <button type="button" id="btn-test-goal" class="btn btn-gold">Test Goal Alert</button>
+            <button type="button" id="btn-send-throwback" class="btn">Send Random Throwback</button>
+            <button type="button" id="btn-send-fixture" class="btn">Send Next Match Alert</button>
+            <button type="button" id="btn-req-perm" class="btn">Enable Browser Alerts</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Persistent Alert Feed</div>
+              <div class="card-sub">Recent goal pings, throwbacks &amp; fixture reminders</div>
+            </div>
+            <button type="button" id="btn-clear-feed" class="btn" style="padding:6px 11px;font-size:11.5px;">Clear Feed</button>
+          </div>
+          <div id="alert-feed-list" class="alert-feed"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Match Note Modal -->
+  <div id="note-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="note-modal-title" style="font-size:15px;font-weight:700;color:#fff;">Match Note</h3>
+        <button type="button" id="note-close-btn" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;">&#10005;</button>
+      </div>
+      <textarea id="note-textarea" rows="3" class="input" style="width:100%;resize:vertical;margin-bottom:14px;" placeholder="Add a custom note for this match..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="note-cancel-btn" class="btn">Cancel</button>
+        <button type="button" id="note-save-btn" class="btn btn-gold">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast & In-App Alert Banner -->
+  <div id="toast" class="toast hidden"></div>
+  <div id="alert-banner" class="alert-banner hidden">
+    <div id="banner-icon" class="banner-icon">G</div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="banner-tag" style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold-light);">Goal Alert</span>
+        <button type="button" id="banner-close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;">&#10005;</button>
+      </div>
+      <div id="banner-title" style="font-size:13.5px;font-weight:700;color:#fff;margin-top:2px;"></div>
+      <div id="banner-body" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CURRENT_GOALS = 992;
+      const TARGET_GOALS = 1000;
+      const STORAGE_KEY = 'cr7_tracker_verified_2026_v1';
+
+      // Verified 2026/27 Match Log
+      const MATCHES = [
+        { id: 'm1', date: 'Dec 23, 2026', comp: 'Saudi Super Cup', stage: 'Final', opponent: 'Al-Ahli (A)', result: '3-1 W', stats: '1 Goal (72\' Pen, #992) · Trophy Won', trophy: true },
+        { id: 'm2', date: 'Dec 20, 2026', comp: 'Saudi Super Cup', stage: 'Semi', opponent: 'Al-Kholood (H)', result: 'W', stats: '0 Goals, 1 Assist' },
+        { id: 'm3', date: 'Dec 16, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al-Fayha (A)', result: '4-2 W', stats: '2 Goals (66\', 82\', #990–#991), 6 Shots' },
+        { id: 'm4', date: 'Dec 12, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al-Shabab (H)', result: 'W', stats: '1 Goal (58\', #989), 1 Assist, 1 YC' },
+        { id: 'm5', date: 'Dec 8, 2026', comp: 'AFC Champions League Elite', stage: 'Group', opponent: 'Al-Gharafa (A)', result: '—', stats: '0 Goals, 3 Shots' },
+        { id: 'm6', date: 'Dec 4, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al Qadsiah (H)', result: 'W', stats: '1 Goal (61\', #988), 4 Shots' },
+        { id: 'm7', date: 'Nov 28, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al-Hazem (A)', result: '—', stats: '0 Goals, 1 Shot' },
+        { id: 'm8', date: 'Nov 25, 2026', comp: 'AFC Champions League Elite', stage: 'Group', opponent: 'Al Sadd (H)', result: 'W', stats: '1 Goal (13\' Pen, #987)' },
+        { id: 'm9', date: 'Nov 20, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al-Ahli (A)', result: '—', stats: '1 Goal (14\', #986), 3 Shots' },
+        { id: 'm10', date: 'Oct 30, 2026', comp: 'Saudi Pro League', stage: 'League', opponent: 'Al-Kholood (H)', result: '5-3 W', stats: '3 Goals (Hat-trick, #983–#985)' },
+      ];
+
+      // Verified Career by Club & Country
+      const CAREER_ROWS = [
+        { team: 'Sporting CP', era: '2002–2003', type: 'Clubs', apps: 31, goals: 5, assists: 6, assistsLabel: '6', gpg: 0.16, trophies: 1 },
+        { team: 'Manchester United', era: '2003–2009, 2021–2022', type: 'Clubs', apps: 346, goals: 145, assists: 76, assistsLabel: '76', gpg: 0.42, trophies: 9 },
+        { team: 'Real Madrid', era: '2009–2018', type: 'Clubs', apps: 438, goals: 450, assists: 131, assistsLabel: '131', gpg: 1.03, trophies: 15 },
+        { team: 'Juventus', era: '2018–2021', type: 'Clubs', apps: 134, goals: 101, assists: 22, assistsLabel: '22', gpg: 0.75, trophies: 5 },
+        { team: 'Al-Nassr', era: '2023–Present', type: 'Clubs', apps: 169, goals: 145, assists: 25, assistsLabel: '25', gpg: 0.86, trophies: 3 },
+        { team: 'Portugal', era: '2003–2026 (Int\'l Retired Nov 5, 2026)', type: 'International', apps: 234, goals: 146, assists: 33, assistsLabel: '33+', gpg: 0.62, trophies: 3 },
+      ];
+
+      // Top Competitions
+      const TOP_COMPS = [
+        { name: 'La Liga', goals: 311 },
+        { name: 'Portugal Int\'l (14 Euro, 11 WC, 15 UNL)', goals: 146 },
+        { name: 'UEFA Champions League', goals: 140 },
+        { name: 'Saudi Pro League', goals: 115 },
+        { name: 'Premier League', goals: 103 },
+        { name: 'Serie A', goals: 81 },
+        { name: 'Copa del Rey', goals: 22 },
+        { name: 'AFC Champions League', goals: 16 },
+      ];
+
+      // Calendar Year Goals (2002-2026, Sum = 992)
+      const YEARLY_GOALS = [
+        { y: 2002, g: 5 }, { y: 2003, g: 1 }, { y: 2004, g: 13 }, { y: 2005, g: 15 }, { y: 2006, g: 25 },
+        { y: 2007, g: 34 }, { y: 2008, g: 35 }, { y: 2009, g: 30 }, { y: 2010, g: 48 }, { y: 2011, g: 60 },
+        { y: 2012, g: 63 }, { y: 2013, g: 69 }, { y: 2014, g: 61 }, { y: 2015, g: 57 }, { y: 2016, g: 55 },
+        { y: 2017, g: 53 }, { y: 2018, g: 49 }, { y: 2019, g: 39 }, { y: 2020, g: 44 }, { y: 2021, g: 47 },
+        { y: 2022, g: 16 }, { y: 2023, g: 54 }, { y: 2024, g: 43 }, { y: 2025, g: 41 }, { y: 2026, g: 35 },
+      ];
+
+      // Trophy Groups (Base 36 including disputed toggles)
+      const TROPHY_GROUPS = [
+        { club: 'Real Madrid', items: ['4× UEFA Champions League', '3× FIFA Club World Cup', '2× La Liga', '2× Copa del Rey', '2× UEFA Super Cup', '2× Supercopa de España'], count: 15 },
+        { club: 'Manchester United', items: ['3× Premier League', '1× UEFA Champions League', '1× FIFA Club World Cup', '1× FA Cup', '2× League Cup', '1× Community Shield'], count: 9 },
+        { club: 'Juventus', items: ['2× Serie A', '1× Coppa Italia', '2× Supercoppa Italiana'], count: 5 },
+        { club: 'Al-Nassr', items: ['1× 2026 Saudi Super Cup', '1× 2026 Saudi Pro League', '1× 2023 Arab Club Champions Cup (Disputed)'], count: 3, disputedKey: 'includeArabCup' },
+        { club: 'Portugal', items: ['1× UEFA Euro 2016', '2× UEFA Nations League (2019, 2025)'], count: 3 },
+        { club: 'Sporting CP', items: ['1× 2002 Portuguese Super Cup (Disputed)'], count: 1, disputedKey: 'includeSuperCup2002' },
+      ];
+
+      // 100-Goal Milestones
+      const MILESTONES = [
+        { num: '#1', date: 'Oct 7, 2002', desc: 'Sporting CP vs Moreirense' },
+        { num: '#100', date: 'Jan 27, 2008', desc: 'Man Utd vs Tottenham' },
+        { num: '#200', date: 'Dec 4, 2010', desc: 'Real Madrid vs Valencia' },
+        { num: '#300', date: 'May 5, 2012', desc: 'Real Madrid vs Granada' },
+        { num: '#400', date: 'Jan 6, 2014', desc: 'Real Madrid vs Celta Vigo' },
+        { num: '#500', date: 'Sep 30, 2015', desc: 'Real Madrid vs Malmö' },
+        { num: '#600', date: 'Jun 3, 2017', desc: 'UCL Final vs Juventus' },
+        { num: '#700', date: 'Oct 14, 2019', desc: 'Portugal vs Ukraine' },
+        { num: '#800', date: 'Dec 2, 2021', desc: 'Man Utd vs Arsenal' },
+        { num: '#900', date: 'Sep 5, 2024', desc: 'Portugal vs Croatia' },
+        { num: '#992', date: 'Dec 23, 2026', desc: '72\' Pen · 2026 Saudi Super Cup Final', current: true },
+      ];
+
+      // Throwbacks Pool
+      const THROWBACKS = [
+        { title: '69 Goals in Calendar Year 2013', body: 'Ronaldo\'s all-time calendar-year peak across club and country.' },
+        { title: '450 Goals in 438 Games for Real Madrid', body: 'Averaged 1.03 goals per game across 9 seasons in Spain.' },
+        { title: '5× UEFA Champions League Winner', body: 'All-time UCL top scorer with 140 goals.' },
+        { title: 'Euro 2016 & 2× Nations League', body: '146 goals in 234 caps before retiring from Portugal on Nov 5, 2026.' },
+        { title: '67 Career Hat-Tricks', body: 'Most recently netted 3 goals in Al-Nassr\'s 5–3 win over Al-Kholood on Oct 30, 2026.' },
+        { title: '5× Ballon d\'Or & 4× Golden Shoe', body: 'One of football\'s most decorated individual careers.' },
+      ];
+
+      const defaultState = {
+        favorites: ['m1', 'm10'],
+        notes: { m1: '72\' penalty winner in Kuwait — 36th team trophy!' },
+        includeArabCup: true,
+        includeSuperCup2002: true,
+        goalAlerts: true,
+        throwbackAlerts: true,
+        fixtureAlerts: true,
+        throwbackInterval: 60000,
+        unread: 1,
+        feed: [
+          { id: 'init-992', tag: 'Goal Alert', title: 'Goal #992 — 2026 Saudi Super Cup Final', body: '72\' penalty in Al-Nassr\'s 3–1 win over Al-Ahli (8 to 1,000).', time: 'Dec 23' },
+        ],
+      };
+
+      let state = loadState();
+      let matchCompFilter = 'All';
+      let matchFavOnly = false;
+      let careerFilter = 'All';
+      let careerSort = { key: 'goals', dir: 'desc' };
+      let editingMatchId = null;
+      let throwbackTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : Object.assign({}, defaultState);
+        } catch (e) {
+          return Object.assign({}, defaultState);
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // Tabs
+      function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === name);
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + name);
+        });
+        if (name === 'alerts') {
+          state.unread = 0;
+          saveState();
+          renderUnread();
+          renderAlerts();
+        }
+        if (name === 'road') renderPace();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('header-alerts-btn').addEventListener('click', () => switchTab('alerts'));
+
+      // 1. MATCHES
+      function renderMatchPills() {
+        const comps = ['All', 'Saudi Super Cup', 'Saudi Pro League', 'AFC Champions League Elite'];
+        document.getElementById('match-comp-pills').innerHTML = comps.map((c) => `
+          <button type="button" class="pill-btn ${c === matchCompFilter ? 'active' : ''}" data-comp="${esc(c)}">${esc(c)}</button>
+        `).join('');
+        document.querySelectorAll('#match-comp-pills .pill-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            matchCompFilter = b.dataset.comp;
+            renderMatchPills();
+            renderMatches();
+          });
+        });
+      }
+
+      function renderMatches() {
+        const list = MATCHES.filter((m) => {
+          if (matchCompFilter !== 'All' && m.comp !== matchCompFilter) return false;
+          if (matchFavOnly && !state.favorites.includes(m.id)) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('matches-tbody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="center" style="padding:28px;color:var(--text-muted);">No matches found for this filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map((m) => {
+          const isFav = state.favorites.includes(m.id);
+          const note = state.notes[m.id] || '';
+          const resBadge = m.result.includes('W') ? 'badge-win' : 'badge-neutral';
+          return `
+            <tr>
+              <td class="tabular" style="white-space:nowrap;color:var(--text-muted);font-size:12px;">${esc(m.date)}</td>
+              <td style="white-space:nowrap;">
+                <span style="font-weight:600;color:#fff;">${esc(m.comp)}</span>
+                <span style="font-size:11px;color:var(--text-dim);margin-left:4px;">${esc(m.stage)}</span>
+              </td>
+              <td style="font-weight:600;color:#fff;white-space:nowrap;">${esc(m.opponent)}</td>
+              <td><span class="badge ${resBadge} tabular">${esc(m.result)}</span></td>
+              <td style="font-size:12.5px;color:${m.trophy ? 'var(--gold-light)' : 'var(--text)'};font-weight:${m.trophy ? '700' : '500'};">${esc(m.stats)}</td>
+              <td style="font-size:12px;color:var(--text-muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${note ? esc(note) : '<span style="color:var(--text-dim);">—</span>'}</td>
+              <td class="right" style="white-space:nowrap;">
+                <button type="button" class="btn note-open-btn" data-id="${m.id}" style="padding:4px 9px;font-size:11.5px;">Note</button>
+                <button type="button" class="btn fav-toggle-btn" data-id="${m.id}" style="padding:4px 9px;font-size:13px;color:${isFav ? 'var(--gold-light)' : 'var(--text-dim)'};">${isFav ? '&#9733;' : '&#9734;'}</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.fav-toggle-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.id;
+            state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : state.favorites.concat(id);
+            saveState();
+            renderMatches();
+          });
+        });
+
+        tbody.querySelectorAll('.note-open-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            editingMatchId = b.dataset.id;
+            const m = MATCHES.find((x) => x.id === editingMatchId);
+            document.getElementById('note-modal-title').textContent = 'Note — ' + m.opponent + ' (' + m.date + ')';
+            document.getElementById('note-textarea').value = state.notes[editingMatchId] || '';
+            document.getElementById('note-modal').classList.remove('hidden');
+          });
+        });
+      }
+
+      document.getElementById('match-fav-only').addEventListener('change', (e) => {
+        matchFavOnly = e.target.checked;
+        renderMatches();
+      });
+
+      function closeNoteModal() {
+        document.getElementById('note-modal').classList.add('hidden');
+        editingMatchId = null;
+      }
+      document.getElementById('note-close-btn').addEventListener('click', closeNoteModal);
+      document.getElementById('note-cancel-btn').addEventListener('click', closeNoteModal);
+      document.getElementById('note-save-btn').addEventListener('click', () => {
+        if (!editingMatchId) return;
+        const val = document.getElementById('note-textarea').value.trim();
+        if (val) state.notes[editingMatchId] = val;
+        else delete state.notes[editingMatchId];
+        saveState();
+        closeNoteModal();
+        renderMatches();
+        showToast('Match note saved');
+      });
+
+      // 2. STATS
+      function renderCareerPills() {
+        const opts = ['All', 'Clubs', 'International'];
+        document.getElementById('career-filter-pills').innerHTML = opts.map((o) => `
+          <button type="button" class="pill-btn ${o === careerFilter ? 'active' : ''}" data-cf="${o}">${o}</button>
+        `).join('');
+        document.querySelectorAll('#career-filter-pills .pill-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            careerFilter = b.dataset.cf;
+            renderCareerPills();
+            renderCareerTable();
+          });
+        });
+      }
+
+      function renderCareerTable() {
+        const rows = CAREER_ROWS.filter((r) => careerFilter === 'All' || r.type === careerFilter);
+        rows.sort((a, b) => {
+          const d = a[careerSort.key] - b[careerSort.key];
+          return careerSort.dir === 'desc' ? -d : d;
+        });
+
+        document.querySelectorAll('th.sortable').forEach((th) => {
+          const ind = th.querySelector('.sort-ind');
+          if (th.dataset.sort === careerSort.key) {
+            ind.textContent = careerSort.dir === 'desc' ? '↓' : '↑';
+          } else {
+            ind.textContent = '';
+          }
+        });
+
+        const totalApps = rows.reduce((s, r) => s + r.apps, 0);
+        const totalGoals = rows.reduce((s, r) => s + r.goals, 0);
+        const totalAssists = rows.reduce((s, r) => s + r.assists, 0);
+        const totalTrophies = rows.reduce((s, r) => s + r.trophies, 0);
+        const totalGpg = (totalGoals / totalApps).toFixed(2);
+        const hasPlus = rows.some((r) => r.assistsLabel.includes('+'));
+
+        const tbody = document.getElementById('career-tbody');
+        tbody.innerHTML = rows.map((r) => `
+          <tr>
+            <td>
+              <div style="font-weight:700;color:#fff;">${esc(r.team)}</div>
+              <div style="font-size:11.5px;color:var(--text-dim);">${esc(r.era)}</div>
+            </td>
+            <td class="right tabular">${r.apps.toLocaleString()}</td>
+            <td class="right tabular" style="color:var(--gold-light);font-weight:700;">${r.goals.toLocaleString()}</td>
+            <td class="right tabular">${esc(r.assistsLabel)}</td>
+            <td class="right tabular" style="color:var(--emerald);font-weight:600;">${r.gpg.toFixed(2)}</td>
+            <td class="right tabular">${r.trophies}</td>
+          </tr>
+        `).join('') + `
+          <tr class="total-row">
+            <td>Career Total (${esc(careerFilter)})</td>
+            <td class="right tabular">${totalApps.toLocaleString()}</td>
+            <td class="right tabular" style="color:var(--gold-light);">${totalGoals.toLocaleString()}</td>
+            <td class="right tabular">${totalAssists}${hasPlus ? '+' : ''}</td>
+            <td class="right tabular" style="color:var(--emerald);">${totalGpg}</td>
+            <td class="right tabular">${totalTrophies}</td>
+          </tr>
+        `;
+      }
+
+      document.querySelectorAll('th.sortable').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (careerSort.key === key) {
+            careerSort.dir = careerSort.dir === 'desc' ? 'asc' : 'desc';
+          } else {
+            careerSort = { key, dir: 'desc' };
+          }
+          renderCareerTable();
+        });
+      });
+
+      function renderTopComps() {
+        const max = Math.max(...TOP_COMPS.map((c) => c.goals));
+        document.getElementById('top-comps-chart').innerHTML = TOP_COMPS.map((c) => `
+          <div class="hbar-row">
+            <div style="color:var(--text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(c.name)}">${esc(c.name)}</div>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${(c.goals / max * 100).toFixed(1)}%;"></div></div>
+            <div class="right tabular" style="font-weight:700;color:var(--gold-light);">${c.goals}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderYearlyChart() {
+        const svg = document.getElementById('yearly-svg');
+        const tooltip = document.getElementById('yearly-tooltip');
+        const wrap = document.getElementById('yearly-chart-wrap');
+        const pad = { l: 38, r: 16, t: 22, b: 34 };
+        const w = 960 - pad.l - pad.r;
+        const h = 280 - pad.t - pad.b;
+        const maxG = 72;
+        const barW = w / YEARLY_GOALS.length;
+
+        let cum = 0;
+        const enriched = YEARLY_GOALS.map((d) => {
+          cum += d.g;
+          return { y: d.y, g: d.g, cum };
+        });
+
+        let html = '';
+        // Grid lines
+        [0, 20, 40, 60].forEach((val) => {
+          const y = pad.t + h - (val / maxG) * h;
+          html += `<line x1="${pad.l}" y1="${y}" x2="${pad.l + w}" y2="${y}" stroke="rgba(255,255,255,0.07)" />`;
+          html += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="#6b7280" font-size="11">${val}</text>`;
+        });
+
+        enriched.forEach((d, i) => {
+          const bh = (d.g / maxG) * h;
+          const x = pad.l + i * barW + 4;
+          const y = pad.t + h - bh;
+          const isPeak = d.y === 2013;
+          const isCurrent = d.y === 2026;
+          const fill = isPeak ? '#f3d778' : isCurrent ? '#34d399' : '#d4af37';
+          html += `<rect class="yr-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(barW - 8).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" opacity="${isPeak || isCurrent ? '1' : '0.82'}" style="cursor:pointer;transition:opacity 0.15s;" />`;
+          if (i % 2 === 0 || d.y === 2026) {
+            html += `<text x="${(x + (barW - 8) / 2).toFixed(1)}" y="${pad.t + h + 18}" text-anchor="middle" fill="#9ca3af" font-size="10.5">${String(d.y).slice(2)}</text>`;
+          }
+        });
+
+        svg.innerHTML = html;
+
+        svg.querySelectorAll('.yr-bar').forEach((bar) => {
+          bar.addEventListener('mouseenter', (e) => {
+            const d = enriched[Number(bar.dataset.idx)];
+            bar.setAttribute('opacity', '1');
+            tooltip.innerHTML = `<strong style="color:var(--gold-light);">${d.y}</strong> &middot; <strong>${d.g}</strong> goals<br><span style="color:var(--text-muted);">Cumulative: ${d.cum}</span>`;
+            tooltip.classList.remove('hidden');
+          });
+          bar.addEventListener('mousemove', (e) => {
+            const rect = wrap.getBoundingClientRect();
+            const left = Math.min(rect.width - 150, Math.max(8, e.clientX - rect.left + 12));
+            const top = Math.max(8, e.clientY - rect.top - 52);
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+          });
+          bar.addEventListener('mouseleave', () => {
+            tooltip.classList.add('hidden');
+          });
+        });
+      }
+
+      // 3. TROPHIES
+      function renderTrophies() {
+        document.getElementById('toggle-arab-cup').checked = !!state.includeArabCup;
+        document.getElementById('toggle-supercup-2002').checked = !!state.includeSuperCup2002;
+
+        let total = 0;
+        const html = TROPHY_GROUPS.map((grp) => {
+          let count = grp.count;
+          let items = grp.items.slice();
+          if (grp.disputedKey && !state[grp.disputedKey]) {
+            count -= 1;
+            items = items.filter((it) => !it.includes('(Disputed)'));
+          }
+          total += count;
+          if (count <= 0) return '';
+          return `
+            <div class="trophy-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#fff;font-size:15px;">${esc(grp.club)}</strong>
+                <span class="badge badge-gold tabular">${count}</span>
+              </div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text-muted);">
+                ${items.map((it) => `<li>&bull; ${esc(it)}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('trophy-total-count').textContent = total;
+        document.getElementById('trophy-groups').innerHTML = html;
+      }
+
+      document.getElementById('toggle-arab-cup').addEventListener('change', (e) => {
+        state.includeArabCup = e.target.checked;
+        saveState();
+        renderTrophies();
+      });
+      document.getElementById('toggle-supercup-2002').addEventListener('change', (e) => {
+        state.includeSuperCup2002 = e.target.checked;
+        saveState();
+        renderTrophies();
+      });
+
+      // 4. ROAD TO 1,000
+      function renderPace() {
+        const gpm = parseFloat(document.getElementById('pace-gpm-slider').value);
+        const mpm = parseFloat(document.getElementById('pace-mpm-slider').value);
+        document.getElementById('pace-gpm-val').textContent = gpm.toFixed(2);
+        document.getElementById('pace-mpm-val').textContent = mpm.toFixed(1);
+
+        const remaining = TARGET_GOALS - CURRENT_GOALS;
+        const matchesNeeded = Math.ceil(remaining / gpm);
+        const monthsNeeded = matchesNeeded / mpm;
+        const est = new Date(2026, 11, 24);
+        est.setDate(est.getDate() + Math.round(monthsNeeded * 30.4));
+
+        document.getElementById('pace-matches-out').textContent = matchesNeeded;
+        document.getElementById('pace-date-out').textContent = est.toLocaleDateString([], { month: 'short', year: 'numeric' });
+
+        const svg = document.getElementById('pace-svg');
+        const pad = { l: 46, r: 18, t: 22, b: 32 };
+        const w = 560 - pad.l - pad.r;
+        const h = 250 - pad.t - pad.b;
+        const pts = [];
+        for (let i = 0; i <= matchesNeeded; i++) {
+          const g = Math.min(TARGET_GOALS, CURRENT_GOALS + i * gpm);
+          const x = pad.l + (i / matchesNeeded) * w;
+          const y = pad.t + h - ((g - 990) / 10) * h;
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+
+        svg.innerHTML = `
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t + h}" stroke="rgba(255,255,255,0.14)" />
+          <line x1="${pad.l}" y1="${pad.t + h}" x2="${pad.l + w}" y2="${pad.t + h}" stroke="rgba(255,255,255,0.14)" />
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l + w}" y2="${pad.t}" stroke="rgba(212,175,55,0.45)" stroke-dasharray="4 4" />
+          <text x="${pad.l - 8}" y="${pad.t + 4}" text-anchor="end" fill="#f3d778" font-size="11">1000</text>
+          <text x="${pad.l - 8}" y="${pad.t + h}" text-anchor="end" fill="#9ca3af" font-size="11">990</text>
+          <text x="${pad.l}" y="${pad.t + h + 20}" fill="#9ca3af" font-size="11">Now (992)</text>
+          <text x="${pad.l + w}" y="${pad.t + h + 20}" text-anchor="end" fill="#f3d778" font-size="11">+${matchesNeeded} matches</text>
+          <polyline fill="none" stroke="#d4af37" stroke-width="3" points="${pts.join(' ')}" />
+        `;
+      }
+
+      document.getElementById('pace-gpm-slider').addEventListener('input', renderPace);
+      document.getElementById('pace-mpm-slider').addEventListener('input', renderPace);
+
+      function renderMilestones() {
+        document.getElementById('milestone-timeline').innerHTML = MILESTONES.map((m) => `
+          <div class="milestone-item ${m.current ? 'current' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="tabular" style="font-size:16px;color:${m.current ? 'var(--gold-light)' : '#fff'};">${m.num}</strong>
+              <span style="font-size:11px;color:var(--text-muted);">${esc(m.date)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${esc(m.desc)}</div>
+          </div>
+        `).join('');
+      }
+
+      // 5. ALERTS & THROWBACKS
+      function renderUnread() {
+        const badge = document.getElementById('unread-badge');
+        badge.textContent = state.unread || 0;
+        badge.classList.toggle('hidden', !(state.unread > 0));
+      }
+
+      function playChime(type) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'Goal Alert' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(type === 'Goal Alert' ? 587 : 440, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(type === 'Goal Alert' ? 880 : 587, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.34);
+        } catch (e) {}
+      }
+
+      function showBanner(tag, title, body) {
+        document.getElementById('banner-icon').textContent = tag === 'Goal Alert' ? 'G' : tag === 'Throwback' ? 'T' : 'M';
+        document.getElementById('banner-tag').textContent = tag;
+        document.getElementById('banner-title').textContent = title;
+        document.getElementById('banner-body').textContent = body;
+        const banner = document.getElementById('alert-banner');
+        banner.classList.remove('hidden');
+        clearTimeout(showBanner._t);
+        showBanner._t = setTimeout(() => banner.classList.add('hidden'), 4800);
+      }
+      document.getElementById('banner-close').addEventListener('click', () => document.getElementById('alert-banner').classList.add('hidden'));
+
+      function dispatchAlert(tag, title, body) {
+        const item = {
+          id: 'a-' + Date.now(),
+          tag,
+          title,
+          body,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        state.feed = [item].concat(state.feed || []).slice(0, 30);
+        if (document.getElementById('tab-alerts').classList.contains('hidden')) {
+          state.unread = (state.unread || 0) + 1;
+        }
+        saveState();
+        renderUnread();
+        renderAlerts();
+        showBanner(tag, title, body);
+        playChime(tag);
+
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (e) {}
+      }
+
+      function sendRandomThrowback() {
+        const pick = THROWBACKS[Math.floor(Math.random() * THROWBACKS.length)];
+        dispatchAlert('Throwback', pick.title, pick.body);
+      }
+
+      function sendNextMatchAlert() {
+        dispatchAlert(
+          'Next Match',
+          'Al-Nassr vs Al Wasl — Dec 27, 2026',
+          'AFC Champions League Elite · Targeting career goal #993 (8 away from 1,000).'
+        );
+      }
+
+      function renderPermBadge() {
+        const el = document.getElementById('perm-status-badge');
+        if (!('Notification' in window)) { el.textContent = 'In-App Fallback'; return; }
+        const p = Notification.permission;
+        el.textContent = p === 'granted' ? 'Browser Enabled' : p === 'denied' ? 'Blocked (In-App)' : 'Not Requested';
+      }
+
+      function renderAlerts() {
+        document.getElementById('opt-goal-alerts').checked = !!state.goalAlerts;
+        document.getElementById('opt-throwback-alerts').checked = !!state.throwbackAlerts;
+        document.getElementById('opt-fixture-alerts').checked = !!state.fixtureAlerts;
+        document.getElementById('opt-throwback-interval').value = String(state.throwbackInterval || 60000);
+        renderPermBadge();
+
+        const list = document.getElementById('alert-feed-list');
+        if (!state.feed || !state.feed.length) {
+          list.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:12.5px;">No notifications yet.</div>';
+          return;
+        }
+        list.innerHTML = state.feed.map((a) => `
+          <div class="alert-item">
+            <div style="min-width:0;">
+              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--gold-light);">${esc(a.tag)}</div>
+              <div style="font-size:13px;font-weight:700;color:#fff;margin-top:2px;">${esc(a.title)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(a.body)}</div>
+            </div>
+            <span class="tabular" style="font-size:11px;color:var(--text-dim);white-space:nowrap;">${esc(a.time)}</span>
+          </div>
+        `).join('');
+      }
+
+      function scheduleThrowbacks() {
+        clearInterval(throwbackTimer);
+        if (!state.throwbackAlerts) return;
+        throwbackTimer = setInterval(() => {
+          sendRandomThrowback();
+        }, Number(state.throwbackInterval) || 60000);
+      }
+
+      document.getElementById('opt-goal-alerts').addEventListener('change', (e) => { state.goalAlerts = e.target.checked; saveState(); showToast('Goal alerts ' + (e.target.checked ? 'enabled' : 'paused')); });
+      document.getElementById('opt-throwback-alerts').addEventListener('change', (e) => { state.throwbackAlerts = e.target.checked; saveState(); scheduleThrowbacks(); showToast('Throwbacks ' + (e.target.checked ? 'enabled' : 'paused')); });
+      document.getElementById('opt-fixture-alerts').addEventListener('change', (e) => { state.fixtureAlerts = e.target.checked; saveState(); showToast('Match alerts ' + (e.target.checked ? 'enabled' : 'paused')); });
+      document.getElementById('opt-throwback-interval').addEventListener('change', (e) => { state.throwbackInterval = Number(e.target.value); saveState(); scheduleThrowbacks(); showToast('Throwback interval updated'); });
+
+      document.getElementById('btn-test-goal').addEventListener('click', () => {
+        dispatchAlert('Goal Alert', 'Cristiano Ronaldo Scored! (#993)', 'Only 7 goals remaining to reach 1,000 official career goals.');
+      });
+      document.getElementById('btn-send-throwback').addEventListener('click', sendRandomThrowback);
+      document.getElementById('btn-send-fixture').addEventListener('click', sendNextMatchAlert);
+      document.getElementById('quick-fixture-alert-btn').addEventListener('click', sendNextMatchAlert);
+      document.getElementById('btn-clear-feed').addEventListener('click', () => {
+        state.feed = [];
+        state.unread = 0;
+        saveState();
+        renderUnread();
+        renderAlerts();
+        showToast('Alert feed cleared');
+      });
+      document.getElementById('btn-req-perm').addEventListener('click', async () => {
+        if (!('Notification' in window)) { showToast('Using in-app alerts'); return; }
+        try {
+          const res = await Notification.requestPermission();
+          renderPermBadge();
+          showToast(res === 'granted' ? 'Browser notifications enabled' : 'Using in-app alerts');
+        } catch (e) {
+          showToast('Using in-app alerts');
+        }
+      });
+
+      // Init
+      renderUnread();
+      renderMatchPills();
+      renderMatches();
+      renderCareerPills();
+      renderCareerTable();
+      renderTopComps();
+      renderYearlyChart();
+      renderTrophies();
+      renderPace();
+      renderMilestones();
+      renderAlerts();
+      scheduleThrowbacks();
+    })();
+  </script>
+</body>
+</html>
